@@ -1,0 +1,45 @@
+{
+  "dispatcher": "xiaowei-main",
+  "workers": [
+    {
+      "id": "H1",
+      "type": "local-hermes-profile",
+      "profile": "h1",
+      "command": "h1 -z",
+      "status": "ready",
+      "role": "Google/GitHub-connected worker; prefer for Google, GitHub, repo, docs, and external integration tasks"
+    },
+    {
+      "id": "H2",
+      "type": "remote-hermes-over-tailscale",
+      "host": "hanyun",
+      "tailscale_ip": "100.100.1.1",
+      "command": "ssh -p 8022 root@hanyun '/root/.local/bin/hermes -z'",
+      "status": "ready",
+      "role": "family/home host worker; prefer for private, personal, home, Obsidian, and local-family data tasks",
+      "ssh_port": 8022,
+      "user": "root"
+    },
+    {
+      "id": "H3",
+      "type": "remote-hermes-over-tailscale",
+      "host": "100.100.1.3",
+      "tailscale_ip": "100.100.1.3",
+      "command": "python3 /root/.openclaw/workspace/scripts/h3_dispatch.py",
+      "status": "ready",
+      "role": "small Aliyun low-bandwidth server worker; prefer for lightweight, small, low-resource tasks",
+      "ssh_port": 8022,
+      "user": "root"
+    }
+  ],
+  "routing": {
+    "max_parallel": 3,
+    "local_worker_limit": 1,
+    "default_timeout_seconds": 900,
+    "router_baseline": "/root/.openclaw/workspace/docs/openclaw-router-architecture.md",
+    "queue_policy": "route Google/GitHub/external integration tasks to H1; private/home/Obsidian/local-family data tasks to H2; lightweight low-resource tasks to H3; otherwise enqueue by priority P0>P1>P2>P3",
+    "token_policy": "OpenClaw direct reply only for tiny/small tasks; force delegation for medium/large tasks, broad file reads, artifacts, multi-step research, and jobs over 30 seconds",
+    "self_agent_fallback": "only when router/adapter/runtime state is local to OpenClaw, workers lack access, delegation fails, or the user explicitly asks 小微 to handle it directly",
+    "owner": "小微只做微信适配、轻路由、派单、催办、验收和最终汇报，不亲自执行细活"
+  }
+}
